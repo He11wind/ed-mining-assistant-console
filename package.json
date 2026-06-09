@@ -1,7 +1,14 @@
 {
   "name": "ed-mining-assistant",
-  "version": "0.11.0",
+  "version": "1.0.1",
   "description": "Elite Dangerous mining companion for mining sale planning, live market data, and tracked sale history.",
+  "author": "Fudus OÜ",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "homepage": "https://fudus.net",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/He11wind/ed-mining-assistant-console.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "tsx src/index.ts",

@@ -33,7 +33,15 @@ export class EddnMarketCache {
   }
 
   updateStationMarket(market: CachedStationMarket): void {
-    this.stationMarkets.set(stationKey(market.starSystem, market.stationName), market);
+    const commodities = market.commodities.filter(commodity => isMiningCommodity(
+      commodity.name,
+      commodity.localisedName
+    ));
+    if (commodities.length === 0) return;
+    this.stationMarkets.set(stationKey(market.starSystem, market.stationName), {
+      ...market,
+      commodities
+    });
   }
 
   getSystemCoordinates(systemName: string | null | undefined): [number, number, number] | null {
@@ -115,6 +123,49 @@ export class EddnMarketCache {
       keptStationMarkets: this.stationMarkets.size
     };
   }
+}
+
+const miningCommodityNames = new Set([
+  'alexandrite',
+  'benitoite',
+  'bertrandite',
+  'bromellite',
+  'cobalt',
+  'coltan',
+  'gallite',
+  'gold',
+  'grandidierite',
+  'hydrogenperoxide',
+  'indite',
+  'lepidolite',
+  'liquidoxygen',
+  'lithiumhydroxide',
+  'lowtemperaturediamond',
+  'lowtemperaturediamonds',
+  'methaneclathrate',
+  'methanolmonohydratecrystals',
+  'monazite',
+  'musgravite',
+  'osmium',
+  'painite',
+  'palladium',
+  'platinum',
+  'praseodymium',
+  'rhodplumsite',
+  'rutile',
+  'samarium',
+  'serendibite',
+  'silver',
+  'tritium',
+  'uraninite',
+  'voidopal',
+  'voidopals',
+  'water'
+]);
+
+function isMiningCommodity(name: string, localisedName: string): boolean {
+  return miningCommodityNames.has(normalizeKey(name))
+    || miningCommodityNames.has(normalizeKey(localisedName));
 }
 
 function stationKey(systemName: string, stationName: string): string {

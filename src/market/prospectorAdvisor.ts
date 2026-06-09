@@ -20,6 +20,21 @@ export function buildProspectorAssessment(
     .map(material => assessMaterial(material, candidates, maxDistanceLy, referenceUnitPrices))
     .sort((a, b) => (b.valueIndex ?? 0) - (a.valueIndex ?? 0));
 
+  const motherlodeReferencePrice = prospect.motherlodeMaterial
+    ? findReferencePriceByNames([prospect.motherlodeMaterial], referenceUnitPrices)
+    : null;
+  const hasHighValueMotherlode = motherlodeReferencePrice !== null && motherlodeReferencePrice >= 90_000;
+
+  if (hasHighValueMotherlode) {
+    return {
+      status: 'ready',
+      action: 'mine',
+      score: motherlodeReferencePrice,
+      reason: `valuable motherlode: ${prospect.motherlodeMaterial}`,
+      bestLines: lines.slice(0, 4)
+    };
+  }
+
   if (lines.length === 0) {
     return {
       status: candidates === null ? 'no-market-data' : 'ready',
@@ -31,24 +46,9 @@ export function buildProspectorAssessment(
   }
 
   const score = Math.round(lines.reduce((sum, line) => sum + (line.valueIndex ?? 0), 0));
-  const motherlodeLine = prospect.motherlodeMaterial
-    ? lines.find(line => normalizeCommodityName(line.commodityName) === normalizeCommodityName(prospect.motherlodeMaterial ?? ''))
-    : undefined;
-
-  const hasHighValueMotherlode = motherlodeLine !== undefined && (motherlodeLine.referenceUnitPrice ?? 0) >= 90_000;
   const hasMineMaterial = lines.some(line => line.action === 'mine');
   const hasConsiderMaterial = lines.some(line => line.action === 'consider');
   const content = (prospect.content ?? '').toLowerCase();
-
-  if (hasHighValueMotherlode) {
-    return {
-      status: 'ready',
-      action: 'mine',
-      score,
-      reason: `valuable motherlode: ${motherlodeLine?.commodityName ?? prospect.motherlodeMaterial}`,
-      bestLines: lines.slice(0, 4)
-    };
-  }
 
   if (score >= 60_000 || hasMineMaterial || (content === 'high' && score >= 35_000)) {
     return {
@@ -84,6 +84,7 @@ const fallbackReferencePrices = new Map<string, number>([
   ['musgravite', 180_000],
   ['lowtemperaturediamond', 120_000],
   ['lowtemperaturediamonds', 120_000],
+  ['lowtempdiamonds', 120_000],
   ['rhodplumsite', 120_000],
   ['grandidierite', 110_000],
   ['alexandrite', 100_000],
@@ -103,6 +104,7 @@ const topTierMaterials = new Set([
   'musgravite',
   'lowtemperaturediamond',
   'lowtemperaturediamonds',
+  'lowtempdiamonds',
   'rhodplumsite',
   'grandidierite',
   'alexandrite',
@@ -178,10 +180,14 @@ function findReferencePrice(
   material: ProspectedAsteroidState['materials'][number],
   referenceUnitPrices: Record<string, number>
 ): number | null {
-  const keys = [
-    normalizeCommodityName(material.name),
-    normalizeCommodityName(material.localisedName)
-  ];
+  return findReferencePriceByNames([material.name, material.localisedName], referenceUnitPrices);
+}
+
+function findReferencePriceByNames(
+  names: string[],
+  referenceUnitPrices: Record<string, number>
+): number | null {
+  const keys = names.map(normalizeCommodityName);
 
   for (const key of keys) {
     const price = referenceUnitPrices[key] ?? fallbackReferencePrices.get(key);

@@ -24,19 +24,18 @@ export function applyMiningRunEvent(
   state: CommanderState
 ): MiningRunLedgerState {
   const openReason = miningStartReason(event);
-  let nextLedger = ledger;
-
-  if (openReason !== null) {
-    nextLedger = ensureOpenRun(nextLedger, openReason, event, state);
+  const existingOpenRun = getOpenRun(ledger);
+  if (!existingOpenRun && openReason !== null) {
+    return ensureOpenRun(ledger, openReason, event, state);
   }
 
-  const openRun = getOpenRun(nextLedger);
-  if (!openRun) return nextLedger;
+  const openRun = existingOpenRun;
+  if (!openRun) return ledger;
 
   const updatedRun = updateRunFromEvent(openRun, event, state);
-  if (updatedRun === openRun) return nextLedger;
+  if (updatedRun === openRun) return ledger;
 
-  return replaceRun(nextLedger, updatedRun);
+  return replaceRun(ledger, updatedRun);
 }
 
 export function applyMiningRunSale(
@@ -71,6 +70,22 @@ export function ensureCargoDetectedMiningRun(
     {
       event: 'CargoDetected',
       timestamp: state.lastTimestamp ?? new Date().toISOString()
+    },
+    state
+  );
+}
+
+export function startManualMiningRun(
+  ledger: MiningRunLedgerState,
+  state: CommanderState,
+  timestamp = new Date().toISOString()
+): MiningRunLedgerState {
+  return ensureOpenRun(
+    ledger,
+    'manual',
+    {
+      event: 'ManualMiningRun',
+      timestamp
     },
     state
   );

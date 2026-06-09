@@ -13,7 +13,7 @@ export async function loadMarketCacheSnapshot(): Promise<EddnMarketCacheSnapshot
 
 export function saveMarketCacheSnapshot(snapshot: EddnMarketCacheSnapshot): void {
   fs.mkdirSync(cacheDirectory, { recursive: true });
-  fs.writeFileSync(cachePath, JSON.stringify(snapshot, null, 2), 'utf8');
+  fs.writeFileSync(cachePath, JSON.stringify(snapshot), 'utf8');
 }
 
 export function marketStateToCachedStationMarket(market: MarketState, landingPad: CachedStationMarket['landingPad']): CachedStationMarket | null {

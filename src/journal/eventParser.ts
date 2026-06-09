@@ -234,9 +234,11 @@ function readProspectedAsteroid(event: JournalEvent): CommanderState['lastProspe
 
   return {
     timestamp: readString(event.timestamp),
-    content: readString(event.Content),
-    motherlodeMaterial: readString(event.MotherlodeMaterial)
-      ?? readString(event.MotherlodeMaterial_Localised),
+    content: normalizeAsteroidContent(
+      readString(event.Content_Localised) ?? readString(event.Content)
+    ),
+    motherlodeMaterial: readString(event.MotherlodeMaterial_Localised)
+      ?? cleanJournalToken(readString(event.MotherlodeMaterial)),
     remaining: readNumber(event.Remaining),
     materials: materials
       .filter(material => material && typeof material === 'object')
@@ -248,6 +250,25 @@ function readProspectedAsteroid(event: JournalEvent): CommanderState['lastProspe
       }))
       .filter(material => material.name.length > 0 && material.proportion > 0)
   };
+}
+
+function normalizeAsteroidContent(value: string | null): string | null {
+  if (!value) return null;
+
+  const normalized = cleanJournalToken(value)
+    ?.replace(/^AsteroidMaterialContent_?/i, '')
+    .replace(/^Material Content\s*:\s*/i, '')
+    .toLowerCase();
+
+  if (normalized === 'high') return 'High';
+  if (normalized === 'medium') return 'Medium';
+  if (normalized === 'low') return 'Low';
+  return normalized || null;
+}
+
+function cleanJournalToken(value: string | null): string | null {
+  if (!value) return null;
+  return value.replace(/^\$/, '').replace(/;$/, '') || null;
 }
 
 function readString(value: unknown): string | null {

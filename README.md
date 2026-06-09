@@ -2,17 +2,21 @@
 
 [English](README.en.md) | [Italiano](README.it.md)
 
-Public source snapshot for console version **0.11.0**.
+Local console companion for Elite Dangerous mining.
 
-Snapshot pubblico del codice sorgente della versione console **0.11.0**.
+Companion locale console per il mining in Elite Dangerous.
+
+Version: **1.0.1**
 
 Copyright 2026 [Fudus OÜ](https://fudus.net).
 
-This is an independent community application and not an official Frontier
-Developments product.
+This is an independent community application. It is not an official Frontier
+Developments product and is not affiliated with, endorsed by, or sponsored by
+Frontier Developments plc.
 
-Questa e un'applicazione indipendente della community e non e un prodotto
-ufficiale Frontier Developments.
+Questa e un'applicazione indipendente della community. Non e un prodotto ufficiale
+Frontier Developments e non e affiliata, approvata o sponsorizzata da Frontier
+Developments plc.
 
 See [LICENSE.md](LICENSE.md), [LEGAL.en.md](LEGAL.en.md), and
 [LEGAL.it.md](LEGAL.it.md).

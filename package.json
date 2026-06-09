@@ -1,0 +1,20 @@
+{
+  "name": "ed-mining-assistant",
+  "version": "0.11.0",
+  "description": "Elite Dangerous mining companion for mining sale planning, live market data, and tracked sale history.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "zeromq": "^6.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3"
+  }
+}
